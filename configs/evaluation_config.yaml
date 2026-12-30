@@ -1,0 +1,60 @@
+# How results are judged. Fixed before any market data is analysed.
+objective: final_xrp_balance     # the goal, and the headline number of the final test
+
+selection:                       # used to choose between candidates, on development folds only
+  primary: median_fold_log_xrp_growth
+  penalties: {max_drawdown_xrp: 0.5, fold_dispersion: 0.5}
+  constraints: {max_drawdown_xrp: 0.50, min_trades_per_fold: 5}
+  neighbourhood_check: {top_trials: 5, perturbation: 0.10, max_relative_drop: 0.50}
+
+benchmarks:
+  hold_xrp: Keep 10,000 XRP. Growth is exactly zero by construction.
+  hold_btc: Convert to BTC at the start, paying costs, and convert back at the end.
+  fixed_50_50: Half in each, rebalanced monthly, paying costs.
+  momentum_rule: Hold whichever asset led over the past 168 bars.
+  moving_average_rule: Hold BTC while the BTC/XRP ratio is above its 168-bar average.
+  random_timing: Random switches with the strategy's own number of trades and time in BTC.
+
+rule_lookback_bars: 168
+
+random_timing: {simulations: 1000}
+
+report_metrics: [final_xrp, xrp_return, usd_value, max_drawdown_xrp, rebalances, turnover,
+                 average_holding_period, time_in_btc, total_costs, sharpe_xrp, sortino_xrp]
+
+# Phase 08 retrains the main model without one input group at a time, on all outer folds.
+group_ablation: {models: [tcn, lightgbm], groups: all, correction: holm}
+
+overfitting: {blocks: 10}          # equal time blocks for the probability of backtest overfitting
+
+bootstrap: {confidence: 0.95, resamples: 2000, block_bars: [48, 168, 504]}
+
+gates:
+  G1:
+    phase: 6
+    # Fixed before the rules were run. The percentile compares growth summed over the six outer folds with
+    # random strategies that have the same trades and hours in BTC in each fold.
+    question: Do simple rules show any sign of profit after costs? Learned models are judged by G2.
+    rule: At least one of the momentum rule and the moving-average rule meets every criterion.
+    criteria:
+      median_fold_log_growth_above: 0.0
+      min_positive_folds: 4              # of 6
+      min_random_timing_percentile: 90
+  G2:
+    phase: 8
+    # Definitions fixed on 2026-12-28, after Phase 07 was seen and before anything in Phase 08 was computed.
+    #   growth: log XRP growth summed over the six outer folds, because the objective is the final balance.
+    #   beats: larger growth than the benchmark. This is stricter here than comparing medians.
+    #   cost multiplier: the same trades are replayed at higher costs; growth must stay above 0.
+    #   best trades: the five BTC holding periods with the largest gain are removed; growth must stay above 0.
+    #   seeds: the chosen settings are retrained with each robustness seed; growth must be above 0.
+    #   overfitting: mean over outer folds, from the daily growth of all trials on the inner folds.
+    question: Is the chosen candidate robust enough to spend the final test on?
+    rule: The candidate meets every criterion on outer folds.
+    criteria:
+      beats: [hold_xrp, hold_btc, fixed_50_50]
+      profitable_at_cost_multiplier: 1.5
+      profitable_without_best_trades: 5
+      min_positive_seeds: 4              # of 5
+      max_probability_of_overfitting: 0.30
+      min_trades: 30

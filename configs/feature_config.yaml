@@ -1,0 +1,103 @@
+# Phase 04. Inputs cover seven groups, as decided by the user on 2026-12-28. "role" decides what is used:
+#   core        an input of every model
+#   state       describes our own portfolio; computed by src/portfolio/state.py while a strategy runs
+#   reserve     defined but not computed in version 1; using one is a new, counted trial
+groups: [price_momentum, risk_volatility, statistical_relations, order_flow_volume, derivatives,
+         market_regime, portfolio_state]
+
+policy:
+  backward_looking_only: true
+  fit_normalization_on: training_fold
+  require_availability_timestamp: true
+  redundancy_abs_correlation: 0.95      # reported for review, not dropped automatically
+  raw_price_levels_allowed: false
+  max_input_columns: 30                 # core and state columns; one per feature and lookback
+
+parameters:
+  # Share of a window that must be observed. Requiring 100% would discard 6.7% of hours for the
+  # 168-bar features, because each outage would blank a week; 90% discards none.
+  min_window_coverage: 0.90
+  volume_baseline_bars: 168             # "normal" volume that recent volume is compared with
+  regime_vol_days: 30                   # volatility whose rank within the past year is used
+  address_smoothing_days: 7             # trailing median; halves the largest jumps in XRP addresses
+
+# Futures data start after the sample does. Dropping earlier rows would discard half of the history, so
+# missing values are set to neutral and a flag tells the model whether the value is real. A column seen
+# too rarely in a training window is neutral for that whole fold, because its effect cannot be learned.
+late_history:
+  fill: neutral
+  availability_flag: true
+  min_training_coverage: 0.25
+
+# Models learn these inputs from random position paths, since our own positions do not exist in the
+# market data. During a backtest they come from the strategy's real position.
+portfolio_state:
+  drawdown_window_bars: 720
+  max_bars_since_trade: 720
+  training_paths: 8
+  mean_holding_bars: [12, 720]          # drawn log-uniformly for each path
+
+lookback_unit: {hourly: base_timeframe_bars, daily: days}
+
+features:
+  # 1. Price action and momentum
+  - {id: 1, name: btc_log_return, group: price_momentum, requires: ohlcv, role: core, lookbacks: [24]}
+  - {id: 2, name: xrp_log_return, group: price_momentum, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 3, name: relative_return, group: price_momentum, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 4, name: relative_momentum, group: price_momentum, requires: ohlcv, role: core, lookbacks: [24, 168]}
+  - {id: 5, name: relative_momentum_acceleration, group: price_momentum, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 6, name: btc_rsi, group: price_momentum, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 7, name: xrp_rsi, group: price_momentum, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 8, name: relative_rsi, group: price_momentum, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 9, name: relative_macd, group: price_momentum, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 10, name: relative_ma_distance, group: price_momentum, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 11, name: relative_return_zscore, group: price_momentum, requires: ohlcv, role: core, lookbacks: [72]}
+  - {id: 12, name: relative_drawdown, group: price_momentum, requires: ohlcv, role: core, lookbacks: [168]}
+  - {id: 13, name: relative_reversal, group: price_momentum, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 14, name: relative_breakout, group: price_momentum, requires: ohlcv, role: reserve, lookbacks: []}
+  # 2. Risk and volatility
+  - {id: 15, name: btc_realized_vol, group: risk_volatility, requires: ohlcv, role: core, lookbacks: [72]}
+  - {id: 16, name: xrp_realized_vol, group: risk_volatility, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 17, name: relative_vol, group: risk_volatility, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 18, name: vol_ratio, group: risk_volatility, requires: ohlcv, role: core, lookbacks: [72]}
+  - {id: 19, name: downside_vol_spread, group: risk_volatility, requires: ohlcv, role: core, lookbacks: [168]}
+  - {id: 20, name: relative_atr, group: risk_volatility, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 21, name: vol_of_vol, group: risk_volatility, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 22, name: risk_adjusted_relative_momentum, group: risk_volatility, requires: ohlcv, role: reserve, lookbacks: []}
+  # 3. Statistical relations and correlation
+  - {id: 23, name: rolling_correlation, group: statistical_relations, requires: ohlcv, role: core, lookbacks: [168]}
+  - {id: 24, name: rolling_beta, group: statistical_relations, requires: ohlcv, role: core, lookbacks: [168]}
+  - {id: 25, name: beta_change, group: statistical_relations, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 26, name: residual_return, group: statistical_relations, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 27, name: residual_zscore, group: statistical_relations, requires: ohlcv, role: core, lookbacks: [168]}
+  - {id: 28, name: residual_vol, group: statistical_relations, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 29, name: rolling_hedge_ratio, group: statistical_relations, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 30, name: cointegration_statistic, group: statistical_relations, requires: ohlcv, role: reserve, lookbacks: []}
+  # 4. Order flow and volume
+  - {id: 31, name: relative_volume, group: order_flow_volume, requires: ohlcv, role: core, lookbacks: [24]}
+  - {id: 32, name: volume_surprise, group: order_flow_volume, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 33, name: btc_trade_imbalance, group: order_flow_volume, requires: ohlcv, role: reserve, lookbacks: []}
+  - {id: 34, name: xrp_trade_imbalance, group: order_flow_volume, requires: ohlcv, role: core, lookbacks: [24]}
+  - {id: 35, name: relative_order_flow_imbalance, group: order_flow_volume, requires: ohlcv, role: core, lookbacks: [24]}
+  - {id: 36, name: relative_bid_ask_spread, group: order_flow_volume, requires: order_book, role: reserve, lookbacks: []}
+  - {id: 37, name: relative_book_depth, group: order_flow_volume, requires: order_book, role: reserve, lookbacks: []}
+  # 5. Futures and derivatives (history starts in 2020 and 2021)
+  - {id: 38, name: funding_spread, group: derivatives, requires: funding_rate, role: core, lookbacks: [24]}
+  - {id: 39, name: relative_open_interest_change, group: derivatives, requires: open_interest, role: core, lookbacks: [24]}
+  - {id: 40, name: futures_basis_spread, group: derivatives, requires: futures_basis, role: core, lookbacks: [24]}
+  # 6. Market regime, including slow on-chain conditions (daily values are used only after publication)
+  - {id: 41, name: btc_mvrv_zscore, group: market_regime, requires: onchain, frequency: daily, role: core, lookbacks: [365]}
+  - {id: 42, name: relative_mvrv_zscore, group: market_regime, requires: onchain, frequency: daily, role: core, lookbacks: [365]}
+  - {id: 43, name: relative_active_address_growth, group: market_regime, requires: onchain, frequency: daily, role: core, lookbacks: [30]}
+  - {id: 44, name: btc_exchange_net_flow_zscore, group: market_regime, requires: onchain, frequency: daily, role: reserve, lookbacks: []}   # history rewritten in 2026, see docs/data_sources.md
+  - {id: 45, name: xrp_mvrv_zscore, group: market_regime, requires: onchain, frequency: daily, role: reserve, lookbacks: []}
+  - {id: 46, name: relative_transfer_growth, group: market_regime, requires: onchain, frequency: daily, role: reserve, lookbacks: []}
+  - {id: 47, name: btc_trend, group: market_regime, requires: onchain, frequency: daily, role: core, lookbacks: [200]}
+  - {id: 48, name: btc_vol_percentile, group: market_regime, requires: onchain, frequency: daily, role: core, lookbacks: [365]}
+  - {id: 49, name: alt_market_momentum, group: market_regime, requires: ohlcv, role: core, lookbacks: [168]}
+  - {id: 50, name: relative_trend_efficiency, group: market_regime, requires: ohlcv, role: core, lookbacks: [168]}
+  # 7. Portfolio state
+  - {id: 51, name: holding_btc, group: portfolio_state, requires: ohlcv, role: state, lookbacks: []}
+  - {id: 52, name: time_since_trade, group: portfolio_state, requires: ohlcv, role: state, lookbacks: []}
+  - {id: 53, name: gain_since_entry, group: portfolio_state, requires: ohlcv, role: state, lookbacks: []}
+  - {id: 54, name: wealth_drawdown, group: portfolio_state, requires: ohlcv, role: state, lookbacks: []}

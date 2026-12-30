@@ -1,0 +1,95 @@
+# Single source of truth for phase order, prerequisites, gates and completion criteria.
+# The runner, the diagrams and each phase's README.md are derived from it.
+#   produces_gate: this phase must record a pass or fail for the gate
+#   requires_gate: this phase is refused unless the gate passed
+phases:
+  - id: 0
+    dir: phase_00_initialization
+    title: Project initialization
+    depends_on: []
+    inputs: [research brief, review of 2026-12-27]
+    deliverables: [directory tree, architecture report, configuration overview, dependency report]
+    done_when: [structure and configs validate, tests pass, no dataset stored and no model trained]
+  - id: 1
+    dir: phase_01_literature_review
+    title: Targeted literature review
+    depends_on: [0]
+    inputs: [docs/research_hypotheses.md]
+    deliverables: [docs/literature_review.md, literature_review.csv, research gap analysis]
+    done_when: ["every reference has a DOI or URL that was opened and checked", "each hypothesis H1 to H10 is linked to evidence or marked unstudied", proposed changes to features or horizons are listed for the user]
+  - id: 2
+    dir: phase_02_data_acquisition
+    title: Data audit and acquisition
+    depends_on: [0]
+    inputs: [configs/data_config.yaml, docs/data_sources.md]
+    deliverables: [immutable raw files, metadata with SHA-256, data availability report, cost evidence for both trading routes]
+    done_when: [every dataset is marked available or unavailable from evidence, checksums verify, licences are recorded, no synthetic data present]
+  - id: 3
+    dir: phase_03_data_quality
+    title: Data cleaning and quality control
+    depends_on: [2]
+    inputs: [data/raw, data/metadata]
+    deliverables: [cleaned dataset with availability timestamps, partition boundary written once, missing data and outlier reports, cross-source price comparison, on-chain revision report, coverage chart]
+    done_when: [every value has an availability timestamp, automated quality tests pass, each correction is logged, no return chart of the test period is produced]
+  - id: 4
+    dir: phase_04_feature_engineering
+    title: Feature engineering
+    depends_on: [3]
+    inputs: [data/processed, configs/feature_config.yaml]
+    deliverables: [24 columns in six groups on development data, completed feature dictionary, redundancy report on development data]
+    done_when: [deleting the future changes no feature value, inputs stay within their limit]
+  - id: 5
+    dir: phase_05_target_and_backtest
+    title: Target, splits and portfolio engine
+    depends_on: [3, 4]
+    inputs: [feature matrix, configs/backtest_config.yaml]
+    deliverables: [labels, portfolio-state inputs, nested walk-forward folds, decision rule, portfolio engine and ledger, benchmark implementations, trading route decision]
+    done_when: [hand-computed accounting tests pass, ledger replay reproduces balances, test partition cannot be loaded]
+  - id: 6
+    dir: phase_06_baseline_models
+    title: Simple rules, Gate 1 and training system
+    depends_on: [5]
+    produces_gate: G1
+    inputs: [development folds, benchmarks]
+    deliverables: [results of rules, Gate 1 decision, shared input preparation for all models, training with checkpoints and resume, measured time estimate for Phase 07]
+    done_when: [G1 criteria were evaluated exactly as configured, a training run killed midway resumes to the same result, test partition was not read]
+  - id: 7
+    dir: phase_07_nested_model_search
+    title: Neural network and comparison models
+    depends_on: [6]
+    requires_gate: G1
+    inputs: [configs/optimization_config.yaml, development folds]
+    deliverables: [TCN with linear and LightGBM models on identical folds, complete trial history, outer-fold predictions, H1 evidence, one chosen candidate]
+    done_when: [parameters were chosen on inner folds only, failed trials are recorded, budget was not exceeded]
+  - id: 8
+    dir: phase_08_robustness_and_freeze
+    title: Robustness, Gate 2 and freeze
+    depends_on: [7]
+    produces_gate: G2
+    inputs: [chosen candidate, trial history, outer-fold predictions]
+    deliverables: [cost and seed stress tests, value of each input group, regime analysis, overfitting diagnostics, provisional verdicts on H1 to H10, frozen specification]
+    done_when: [G2 criteria were evaluated exactly as configured, the specification is frozen with a hash if G2 passed]
+  - id: 9
+    dir: phase_09_final_test
+    title: Final test (one time only)
+    depends_on: [8]
+    requires_gate: G2
+    inputs: [frozen specification]
+    deliverables: [final test metrics with intervals, comparison models and benchmarks in the same single run, execution ledger]
+    done_when: [the test ran exactly once, the specification hash matches Phase 08]
+  - id: 10
+    dir: phase_10_final_research_report
+    title: Final research report
+    depends_on: [1, 9]
+    # If a gate fails, the study ends early and the negative result is still reported.
+    waive_after_failed_gate: [9]
+    inputs: [reports and tables from every phase]
+    deliverables: [Markdown report, PDF if a renderer is available, result tables, figures, reproducibility guide]
+    done_when: [every number traces to a stored output file, limitations and sources of bias are stated]
+  - id: 11
+    dir: phase_11_forward_test
+    title: Forward test on new data
+    depends_on: [9]
+    inputs: [frozen specification, market data after the sample end]
+    deliverables: [paper-trading ledger, comparison with the final test]
+    done_when: [minimum days and trades are reached, the specification was not changed]

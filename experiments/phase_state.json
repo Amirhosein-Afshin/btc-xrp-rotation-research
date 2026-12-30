@@ -1,0 +1,184 @@
+{
+  "phases": {
+    "0": {
+      "status": "complete",
+      "run_id": "p00_20261227T223556Z_4095",
+      "finished_at_utc": "2026-12-27T22:35:58+00:00"
+    },
+    "2": {
+      "status": "complete",
+      "run_id": "p02_20261228T000852Z_eb31",
+      "finished_at_utc": "2026-12-28T00:09:15+00:00"
+    },
+    "3": {
+      "status": "complete",
+      "run_id": "p03_20261228T183545Z_a68d",
+      "finished_at_utc": "2026-12-28T18:35:48+00:00"
+    },
+    "4": {
+      "status": "complete",
+      "run_id": "p04_20261228T193144Z_5ef5",
+      "finished_at_utc": "2026-12-28T19:31:47+00:00"
+    },
+    "5": {
+      "status": "complete",
+      "run_id": "p05_20261228T193147Z_7149",
+      "finished_at_utc": "2026-12-28T19:31:50+00:00"
+    },
+    "6": {
+      "status": "complete",
+      "run_id": "p06_20261228T194359Z_15ec",
+      "finished_at_utc": "2026-12-28T19:44:46+00:00"
+    },
+    "7": {
+      "status": "complete",
+      "run_id": "p07_20261228T201108Z_a576",
+      "finished_at_utc": "2026-12-28T21:30:04+00:00"
+    },
+    "8": {
+      "status": "complete",
+      "run_id": "p08_20261228T223054Z_579e",
+      "finished_at_utc": "2026-12-28T22:50:25+00:00"
+    }
+  },
+  "runs": [
+    {
+      "run_id": "p00_20261227T220706Z_1df0",
+      "phase": 0,
+      "status": "complete",
+      "finished_at_utc": "2026-12-27T22:07:08+00:00",
+      "approved_by": "user (project brief)",
+      "approval_note": "Brief, section 19: execute Phase 00 only",
+      "detail": ""
+    },
+    {
+      "run_id": "p00_20261227T221239Z_83aa",
+      "phase": 0,
+      "status": "complete",
+      "finished_at_utc": "2026-12-27T22:12:40+00:00",
+      "approved_by": "user (design notes)",
+      "approval_note": "Design notes of 2026-12-27: run Phase 00 only; rerun to apply the updated settings",
+      "detail": ""
+    },
+    {
+      "run_id": "p00_20261227T223556Z_4095",
+      "phase": 0,
+      "status": "complete",
+      "finished_at_utc": "2026-12-27T22:35:58+00:00",
+      "approved_by": "user (chat)",
+      "approval_note": "Correct all eight weaknesses, add on-chain data and rebuild the structure",
+      "detail": ""
+    },
+    {
+      "run_id": "p02_20261228T000147Z_9403",
+      "phase": 2,
+      "status": "complete",
+      "finished_at_utc": "2026-12-28T00:07:53+00:00",
+      "approved_by": "user (chat)",
+      "approval_note": "Start Phase 2",
+      "detail": ""
+    },
+    {
+      "run_id": "p02_20261228T000852Z_eb31",
+      "phase": 2,
+      "status": "complete",
+      "finished_at_utc": "2026-12-28T00:09:15+00:00",
+      "approved_by": "user (chat)",
+      "approval_note": "Start Phase 2 (rerun: conservative spread estimate, fuller report; raw files unchanged)",
+      "detail": ""
+    },
+    {
+      "run_id": "p03_20261228T183514Z_efeb",
+      "phase": 3,
+      "status": "complete",
+      "finished_at_utc": "2026-12-28T18:35:17+00:00",
+      "approved_by": "user (chat)",
+      "approval_note": "Start Phase 3",
+      "detail": ""
+    },
+    {
+      "run_id": "p03_20261228T183545Z_a68d",
+      "phase": 3,
+      "status": "complete",
+      "finished_at_utc": "2026-12-28T18:35:48+00:00",
+      "approved_by": "user (chat)",
+      "approval_note": "Start Phase 3 (rerun: corrected publication times for on-chain data before March 2021)",
+      "detail": ""
+    },
+    {
+      "run_id": "p04_20261228T185130Z_ec30",
+      "phase": 4,
+      "status": "complete",
+      "finished_at_utc": "2026-12-28T18:51:32+00:00",
+      "approved_by": "user (chat)",
+      "approval_note": "Start Phase 4",
+      "detail": ""
+    },
+    {
+      "run_id": "p05_20261228T190434Z_7ee7",
+      "phase": 5,
+      "status": "complete",
+      "finished_at_utc": "2026-12-28T19:04:37+00:00",
+      "approved_by": "user (chat)",
+      "approval_note": "Start Phase 5",
+      "detail": ""
+    },
+    {
+      "run_id": "p04_20261228T193144Z_5ef5",
+      "phase": 4,
+      "status": "complete",
+      "finished_at_utc": "2026-12-28T19:31:47+00:00",
+      "approved_by": "user (chat)",
+      "approval_note": "Rerun: user asked for inputs from seven groups and comparison models beside the neural network",
+      "detail": ""
+    },
+    {
+      "run_id": "p05_20261228T193147Z_7149",
+      "phase": 5,
+      "status": "complete",
+      "finished_at_utc": "2026-12-28T19:31:50+00:00",
+      "approved_by": "user (chat)",
+      "approval_note": "Rerun: user asked for inputs from seven groups and comparison models beside the neural network",
+      "detail": ""
+    },
+    {
+      "run_id": "p06_20261228T194359Z_15ec",
+      "phase": 6,
+      "status": "complete",
+      "finished_at_utc": "2026-12-28T19:44:46+00:00",
+      "approved_by": "user (chat)",
+      "approval_note": "Start Phase 6",
+      "detail": ""
+    },
+    {
+      "run_id": "p07_20261228T201108Z_a576",
+      "phase": 7,
+      "status": "complete",
+      "finished_at_utc": "2026-12-28T21:30:04+00:00",
+      "approved_by": "user (chat)",
+      "approval_note": "Yes, start (Phase 7, method 1 only) [gate override: Gate 1 tested only two simple rules and says nothing about learned models]",
+      "detail": ""
+    },
+    {
+      "run_id": "p08_20261228T223054Z_579e",
+      "phase": 8,
+      "status": "complete",
+      "finished_at_utc": "2026-12-28T22:50:25+00:00",
+      "approved_by": "user (chat)",
+      "approval_note": "Start Phase 8",
+      "detail": ""
+    }
+  ],
+  "gates": {
+    "G1": {
+      "result": "failed",
+      "evidence": "momentum_rule: median -0.567, 2 positive folds, random-timing percentile 88; moving_average_rule: median -0.749, 1 positive folds, random-timing percentile 61",
+      "run_id": "p06_20261228T194359Z_15ec"
+    },
+    "G2": {
+      "result": "failed",
+      "evidence": "5 of 8 criteria met; not met: beats fixed_50_50, growth without the 5 best trades, probability of overfitting",
+      "run_id": "p08_20261228T223054Z_579e"
+    }
+  }
+}

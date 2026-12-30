@@ -1,0 +1,25 @@
+# Patterns are anchored so that src/data and src/models stay tracked.
+/data/raw/**
+/data/interim/**
+/data/processed/**
+/data/external/**
+/models/trained/**
+/models/checkpoints/**
+/models/scalers/**
+!**/.gitkeep
+!/data/**/
+!/models/**/
+
+.env
+.env.*
+*.key
+*.pem
+
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+/phases/*/checkpoints/**

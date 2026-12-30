@@ -1,0 +1,37 @@
+# The TCN is the main model. The others run beside it in Phase 07, on the same folds and inputs, so that
+# results can be compared. Defaults are starting points, not tuned values.
+common:
+  # Main output: expected BTC-minus-XRP log return over the horizon. The classifier output
+  # P(BUY) is fitted for comparison and calibration, not used to trade.
+  primary_output: expected_relative_return
+  comparison_output: probability_of_buy
+  identical_folds: true
+  identical_information_set: true
+  scaler: robust                 # fitted inside each training fold only
+  save: [model, scaler, predictions, probabilities, parameters, versions]
+
+models:
+  linear: {role: comparison, regressor: ridge, classifier: logistic, alpha: 10.0}
+  lightgbm: {role: comparison, n_estimators: 400, num_leaves: 15, learning_rate: 0.03, subsample: 0.8, colsample_bytree: 0.7, min_child_samples: 200}
+  tcn: {role: main, sequence_length: 96, channels: [32, 32, 32], kernel_size: 3, dilations: [1, 2, 4], dropout: 0.3, learning_rate: 0.001, weight_decay: 0.0001, batch_size: 512}
+
+deferred:                        # considered only if Gate 1 and Gate 2 pass; each adds trials
+  [random_forest, xgboost, mlp, lstm, transformer]
+
+inputs: {clip: 8.0}               # scaled values beyond this are cut, so one spike cannot dominate
+
+neural_training:
+  max_epochs: 100
+  early_stopping_patience: 10
+  early_stopping_fraction: 0.15   # last part of the training window, separated by the label span
+  loss: huber
+  gradient_clip: 1.0
+  device: auto
+
+# Every run longer than a few minutes must survive a crash, a closed lid or an empty battery.
+long_runs:
+  announce_if_minutes_over: 15     # stop first, state the expected time, and let the user prepare the laptop
+  checkpoint_every_epochs: 1       # weights, optimizer, random state and early-stopping state
+  save_after_every_trial: true
+  resume: true                     # finished trials are never repeated
+  atomic_writes: true              # an interrupted save cannot damage the previous checkpoint

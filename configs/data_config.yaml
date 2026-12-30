@@ -1,0 +1,122 @@
+# Used by Phases 02 and 03. Coverage was observed on 2026-12-27 by listing the sources
+# (docs/data_sources.md). Phase 02 verifies it again when it downloads the files.
+sample:                               # half-open interval [start, end), UTC
+  start_utc: "2018-06-01T00:00:00Z"   # first full month of XRPUSDT spot
+  end_utc: "2026-12-01T00:00:00Z"
+
+timeframes: [15m, 1h, 4h, 1d]
+download_from_utc: "2018-05-01T00:00:00Z"   # one extra month to warm up market features
+
+sources:
+  binance_archive:
+    role: primary market data
+    url: https://data.binance.vision
+    verify_checksums: true
+  coinmetrics_github:
+    role: on-chain history and earlier vintages for revision checks
+    url: https://github.com/coinmetrics/data
+    license: CC BY-NC 4.0             # non-commercial
+    last_date_observed: "2026-05-23"
+    # Pinned commits. The public history of these files starts on 2026-03-26.
+    vintages:
+      "2026-03-26": 606d84a244c5
+      "2026-04-12": 283ba172f2cf
+      "2026-05-24": f1a36afb9627
+  coinmetrics_community_api:
+    role: on-chain data after the GitHub archive ends
+    url: https://community-api.coinmetrics.io/v4
+    license: CC BY-NC 4.0             # to be confirmed for the API in Phase 02
+  yahoo_finance:
+    role: cross-check of daily prices only
+    note: Unofficial endpoint. Never used for features, labels or fills.
+  bitstamp:
+    role: cross-check of hourly prices, including periods when Binance has gaps
+
+datasets:
+  ohlcv:
+    required: true
+    source: binance_archive
+    instruments: [BTCUSDT, XRPUSDT, XRPBTC, ETHUSDT]
+    first_available: "2018-05-01"     # XRPUSDT is the latest to start (month of first file)
+    note: Klines include taker-buy volume, which generic OHLCV wrappers drop.
+  onchain:
+    required: true
+    source: [coinmetrics_github, coinmetrics_community_api]
+    assets: [btc, xrp]
+    first_available: "2014-08-15"     # MVRV; BTC alone starts 2010-07-18
+    metrics:
+      both: [CapMVRVCur, CapMrktCurUSD, AdrActCnt, TxCnt, TxTfrCnt, SplyCur, PriceUSD,
+             AssetEODCompletionTime]
+      btc_only: [FlowInExNtv, FlowOutExNtv, SplyExNtv, HashRate]   # not published free for XRP
+  funding_rate:
+    required: false
+    source: binance_archive
+    first_available: "2020-01-01"
+  futures_basis:
+    required: false
+    source: binance_archive           # premium index klines
+    first_available: "2020-01-01"
+  open_interest:
+    required: false
+    source: binance_archive           # daily "metrics" files
+    first_available: "2021-12-01"     # XRP; BTC starts 2020-09-01
+  order_book:
+    required: false
+    source: binance_archive           # bookDepth, futures market
+    first_available: "2023-01-01"
+    use: exploratory only; too short for version 1
+  liquidations:
+    required: false
+    available: false                  # only 2023-06 to 2024-10, coin-margined contracts
+
+availability:                 # when a value may first be used
+  market_bars: bar_close
+  funding_rate: settlement_time
+  open_interest_lag_minutes: 10
+  # An older value counts as missing instead of being carried forward.
+  max_age_hours: {funding_rate: 9, premium_index: 1, open_interest: 2, onchain: 168}
+  onchain:
+    # Usable at: end of day D + the larger of min_lag_hours and the published delay.
+    min_lag_hours: 24
+    # Completion times before about March 2021 are back-computed (delays of years).
+    # A delay above this limit is treated as back-computed and replaced by min_lag_hours.
+    backfill_if_delay_exceeds_hours: 720
+    # The whole history was computed in one batch at the end of February 2021. Completion times
+    # before this date belong to that batch and say nothing about publication.
+    completion_times_valid_from_utc: "2021-03-01T00:00:00Z"
+
+acquisition:
+  max_retries: 5
+  backoff_seconds: 2.0
+  request_timeout_seconds: 60
+  parallel_downloads: 16
+  # Folder name for sources whose history can change. A new download needs a new name, so an
+  # earlier copy is never replaced.
+  snapshot: "2026-12-28"
+  synthetic_fill_allowed: false
+
+cost_evidence:                # trades used to estimate spreads; development period only
+  instruments: [BTCUSDT, XRPUSDT, XRPBTC]
+  dates: ["2018-09-12", "2020-05-13", "2021-04-14", "2022-06-15", "2023-07-12", "2024-01-10",
+          "2024-12-04"]
+  max_seconds_between_opposite_trades: 1.0
+  order_size_xrp: 10000
+
+storage:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  external: data/external
+  metadata: data/metadata
+  format: parquet
+  raw_is_immutable: true
+  metadata_fields: [source, instrument, timeframe, start_utc, end_utc, retrieved_at_utc,
+                    row_count, sha256, completeness]
+
+quality:
+  max_forward_fill_bars: 0            # gaps stay gaps unless a documented decision changes this
+  outlier_window_bars: 168            # past bars only
+  open_interest_jump: 0.20            # flag against the median of the previous hour; kept
+  outlier_robust_z: 12.0              # flags for investigation; never deletes
+  max_missing_fraction: 0.005
+  cross_source_daily_price_tolerance: 0.02

@@ -1,0 +1,13 @@
+# Copy per experiment. null means "not recorded yet"; never fill it with a guess.
+experiment_id: null           # assigned by src.utils.run_context.new_run_id
+phase: null
+hypothesis: null              # H1 to H8
+question: null
+decision_rule: null           # written BEFORE the run: what result would change your mind
+data: {dataset_sha256: null, partition: null, folds: null}
+model: {name: null, parameters: {}}
+features: []
+target: {definition: null, horizon_bars: null}
+seed: null
+results: {}
+deviations_from_plan: []

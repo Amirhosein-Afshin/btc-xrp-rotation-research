@@ -1,0 +1,45 @@
+# Project-wide settings. Every phase reads this file; nothing here is duplicated in code.
+project:
+  name: BTC_XRP_Quant_Research
+  version: 2.3.0
+  type: research            # research only; there is no live-trading path in this repository
+
+capital:
+  initial_xrp: 10000.0
+  initial_btc: 0.0
+  numeraire: XRP            # performance is measured in XRP
+  # A backtest ending in BTC is converted to XRP, paying full costs, so that
+  # "final XRP balance" is a balance and not a frictionless valuation.
+  liquidate_to_xrp_at_end: true
+
+research:
+  base_timeframe: 1h
+  context_timeframes: [1d]          # on-chain data, joined only after publication
+  later_experiments: [15m, 4h]      # not part of version 1
+  annualization_days: 365
+
+reproducibility:
+  global_seed: 20261227
+  robustness_seeds: [11, 23, 37, 53, 71]
+  deterministic_torch: true
+
+splits:                     # chronological; the boundary is written once, in Phase 03
+  development_fraction: 0.80        # training and validation, reused through walk-forward
+  test_fraction: 0.20               # locked until Phase 09
+
+walk_forward:               # inside the development partition only
+  outer_folds: 6                    # estimate performance
+  inner_folds: 3                    # choose parameters, inside each outer training window
+  primary_scheme: expanding
+  robustness_scheme: rolling
+  min_train_bars: 17520             # two years of 1h bars; also the length of rolling windows
+  inner_min_train_fraction: 0.5     # inner folds share the second half of each outer training window
+  # Purge = label horizon + execution delay, derived at runtime and never typed by hand.
+  embargo_bars: 72                  # must be >= the longest label span
+
+forward_test:               # data that did not exist when the design was fixed
+  min_days: 180
+  min_trades: 30
+
+environment_variables:      # names only; secret values never enter the repository
+  optional: [BINANCE_API_KEY, BINANCE_API_SECRET]

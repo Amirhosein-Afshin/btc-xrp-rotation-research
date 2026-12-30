@@ -1,0 +1,50 @@
+# Phase 05: target, execution and accounting. Costs are ASSUMPTIONS unless marked observed.
+target:
+  # log(BTC[t+d+H]/BTC[t+d]) - log(XRP[t+d+H]/XRP[t+d]), with d = signal_delay_bars.
+  # Positive means BTC outperforms, i.e. rotating XRP -> BTC gains XRP.
+  definition: btc_minus_xrp_log_return
+  horizon_bars: 24
+  candidate_horizons: [8, 24]
+  price: open                    # labels start at the bar where a trade could execute
+  tie_label: 0
+
+signals:                         # portfolio vocabulary
+  BUY: xrp_to_btc
+  SELL: btc_to_xrp
+  NEUTRAL: keep_current_position
+
+execution:
+  signal_delay_bars: 1           # decide on the close of t, trade at the open of t+1
+  route: via_usdt                # chosen in Phase 05: the direct market has become thin
+  price_source: bar_open_plus_costs
+  routes:                        # basis points of price, per leg
+    via_usdt:
+      BTC: {fee_bps: 10.0, half_spread_bps: 1.0, slippage_bps: 2.0}
+      XRP: {fee_bps: 10.0, half_spread_bps: 2.0, slippage_bps: 2.0}
+    direct:                      # XRPBTC; one tick was about 6.2 bps on 2026-12-27
+      XRPBTC: {fee_bps: 10.0, half_spread_bps: 3.5, slippage_bps: 2.0}
+  # If real bid/ask is used, half_spread must be 0: otherwise spread is charged twice.
+  stress_multipliers: [1.0, 1.5, 2.0, 3.0]
+  borrowing_cost_bps: 0.0        # spot only: no leverage and no shorting
+
+exchange_filters:                # observed 2026-12-27; historical values may have differed
+  BTCUSDT: {quantity_step: 0.00001, min_quantity: 0.00001, tick_size: 0.01, min_notional: 5.0}
+  XRPUSDT: {quantity_step: 0.1, min_quantity: 0.1, tick_size: 0.0001, min_notional: 5.0}
+  XRPBTC: {quantity_step: 1.0, min_quantity: 1.0, tick_size: 0.00000001, min_notional: 0.0001}
+
+trading_rule:
+  # While holding XRP, switch if forecast > hurdle_buy; while holding BTC, switch if
+  # forecast < -hurdle_sell; otherwise keep the position.
+  #   hurdle = cost_multiple * one-way cost + margin
+  mode: full_rotation            # minimum trade size never binds here, so it is not a parameter
+  cost_multiple: 1.0
+  buy_margin_bps: 10.0
+  sell_margin_bps: 10.0
+  min_holding_bars: 0
+  partial_rotation:              # separate experiment after Gate 2, never mixed into version 1
+    enabled: false
+    min_allocation_change: 0.10
+
+accounting:
+  arithmetic: decimal
+  assert_identities_every_step: true

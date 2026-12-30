@@ -1,0 +1,19 @@
+table,partition,rows,columns,first_available_at,last_available_at,path,sha256
+market_1h,development,60360,36,2018-05-01 01:00:00+00:00,2025-03-20 00:00:00+00:00,data/processed/development/market_1h.parquet,722dd6eeeb4961ca9a8d4fa722471ecabdf5b2df2b30b59af5ce99462a828065
+market_1h,test,14904,36,2025-03-20 01:00:00+00:00,2026-12-01 00:00:00+00:00,data/processed/test/market_1h.parquet,bd2f220f2a536df22d582434faf9db463176ca97d04e86a5101932af7442b7c5
+funding_BTCUSDT,development,5716,3,2020-01-01 00:00:00+00:00,2025-03-20 00:00:00+00:00,data/processed/development/funding_BTCUSDT.parquet,65f26f14b0c44f741941f7a5c41d01ace2c322ade0d90bab5f7824b199a27bfc
+funding_BTCUSDT,test,1862,3,2025-03-20 08:00:00+00:00,2026-11-30 16:00:00+00:00,data/processed/test/funding_BTCUSDT.parquet,825ae8d6de04d26655adddcb2aa57f01d4c233d0e54228fc1aad777f7636fc93
+premium_BTCUSDT,development,45525,3,2020-01-01 01:00:00+00:00,2025-03-20 00:00:00+00:00,data/processed/development/premium_BTCUSDT.parquet,d83e4cbcea481c4723b9fa26770ca77b5669ee54b642bc14b16c0800b11cb204
+premium_BTCUSDT,test,14880,3,2025-03-20 01:00:00+00:00,2026-12-01 00:00:00+00:00,data/processed/test/premium_BTCUSDT.parquet,24f321a2233de6c88dda6ee3118c136eb4c173c65ffecea5985c79b0e6b719ff
+open_interest_BTCUSDT,development,477380,3,2020-09-01 00:10:00+00:00,2025-03-20 00:00:00+00:00,data/processed/development/open_interest_BTCUSDT.parquet,d544901ba4dcc72606dd3baa227d6a02bcd344ef3fa817b6dc813706d29e8c4d
+open_interest_BTCUSDT,test,178827,3,2025-03-20 00:05:00+00:00,2026-12-01 00:05:00+00:00,data/processed/test/open_interest_BTCUSDT.parquet,451b055328d6735312f14ee97001797acc55cf34c03c9f60b44e63cdbb85b4d7
+funding_XRPUSDT,development,5700,3,2020-01-06 08:00:00+00:00,2025-03-20 00:00:00+00:00,data/processed/development/funding_XRPUSDT.parquet,02527cd6aad7f958b1789845bd99723b579366648a8ff6cf0c88ce590ca189f3
+funding_XRPUSDT,test,1862,3,2025-03-20 08:00:00+00:00,2026-11-30 16:00:00+00:00,data/processed/test/funding_XRPUSDT.parquet,f7ea8cc27143d96eefe74951898aaf5f7caf97c41d3b9355affe36510f269d84
+premium_XRPUSDT,development,45442,3,2020-01-06 09:00:00+00:00,2025-03-20 00:00:00+00:00,data/processed/development/premium_XRPUSDT.parquet,7d40e3fac752df8026834ed80c2743f519074091493ba960ed0a308ddb3f600a
+premium_XRPUSDT,test,14880,3,2025-03-20 01:00:00+00:00,2026-12-01 00:00:00+00:00,data/processed/test/premium_XRPUSDT.parquet,dd1994b1c098698f3296650b7c56a814b54da147ccaa98491446df7e050ec47e
+open_interest_XRPUSDT,development,346823,3,2021-12-01 00:10:00+00:00,2025-03-20 00:00:00+00:00,data/processed/development/open_interest_XRPUSDT.parquet,257ce85281feed4db785ba7bd86cc256f8c430d53a9795f94470204a2b07eb71
+open_interest_XRPUSDT,test,178826,3,2025-03-20 00:05:00+00:00,2026-12-01 00:05:00+00:00,data/processed/test/open_interest_XRPUSDT.parquet,3678be32ecc24847d66b30272955ed602f67600ab1d52a2d03e399f72c153b57
+onchain_btc,development,5919,14,2009-01-05 00:00:00+00:00,2025-03-20 00:00:00+00:00,data/processed/development/onchain_btc.parquet,8e42d171946bf93c748fdd5209bd0da97b17dac28efd87376a48e234e4053766
+onchain_btc,test,622,14,2025-03-21 00:00:00+00:00,2026-12-02 00:00:00+00:00,data/processed/test/onchain_btc.parquet,2863361fa3a0d13579a878c04aeffbddc33e395c5dd4c219b724e281237ca044
+onchain_xrp,development,4460,10,2013-01-03 00:00:00+00:00,2025-03-20 00:00:00+00:00,data/processed/development/onchain_xrp.parquet,b569904d5f22f02da60ff8617e4b336d73946d381ca305063060ac1e4c73a0b6
+onchain_xrp,test,622,10,2025-03-21 00:00:00+00:00,2026-12-02 00:00:00+00:00,data/processed/test/onchain_xrp.parquet,62d9981f00d6360a66bea84e6982ce28d5df1a8f1295a2445b5175ad0f9e9c4d
